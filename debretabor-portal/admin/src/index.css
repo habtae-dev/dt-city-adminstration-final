@@ -1,0 +1,92 @@
+/* Design tokens: the SAME palette as the public portal (client/tailwind + ui.jsx)
+     navy #003366 / #004280 · amber #f3ae2b · red accent #cc0000 · gray-50 page · white cards · gray-200 borders · Inter + Noto Sans Ethiopic.
+   Pages style themselves inline with these variables, so changing a colour here changes the whole dashboard. */
+:root {
+  --dt-navy-dark: #003366;
+  --dt-primary: #004280;       /* buttons, active chips, links  (public: text-[#004280]) */
+  --dt-primary-soft: #eff6ff;  /* hover / selected rows         (public: bg-blue-50) */
+  --dt-accent: #f3ae2b;        /* focus ring + sidebar highlight (public: focus outline) */
+  --dt-red: #cc0000;           /* small accent labels            (public header) */
+
+  --dt-bg: #f9fafb;            /* page            (gray-50)  */
+  --dt-surface: #ffffff;       /* cards, modals               */
+  --dt-field: #ffffff;         /* inputs, table headers       */
+  --dt-subtle: #f3f4f6;        /* neutral buttons, chips (gray-100) */
+  --dt-border: #e5e7eb;        /* gray-200 */
+
+  --dt-text: #111827;          /* gray-900 */
+  --dt-label: #374151;         /* gray-700 */
+  --dt-muted: #6b7280;         /* gray-500 */
+  --dt-faint: #9ca3af;         /* gray-400 */
+  --dt-link: #004280;
+
+  --dt-success: #15803d;
+  --dt-warn: #b45309;
+  --dt-danger: #dc2626;
+  --dt-danger-solid: #dc2626;
+  --dt-danger-bg: #fef2f2;
+  --dt-purple: #7c3aed;
+  --dt-pink: #db2777;
+  --dt-teal: #0f766e;
+
+  --dt-radius: 12px;
+  --dt-shadow: 0 1px 2px rgba(17, 24, 39, 0.06);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body, #root { height: 100%; }
+
+body {
+  margin: 0;
+  background: var(--dt-bg);
+  color: var(--dt-text);
+  font-family: Inter, system-ui, 'Segoe UI', Roboto, 'Noto Sans Ethiopic', sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, select, textarea { font: inherit; }
+input, select, textarea { background: var(--dt-field); color: var(--dt-text); border: 1px solid var(--dt-border); }
+input::placeholder, textarea::placeholder { color: var(--dt-faint); }
+input:focus, select:focus, textarea:focus { border-color: var(--dt-primary); outline: none; box-shadow: 0 0 0 3px rgba(0, 66, 128, 0.15); }
+:focus-visible { outline: 3px solid var(--dt-accent); outline-offset: 2px; }   /* same keyboard focus as the public site */
+table { color: var(--dt-label); }
+tbody tr:hover { background: var(--dt-primary-soft); }
+
+/* ---- Dashboard shell ---- */
+.dt-shell { display: flex; height: 100vh; height: 100dvh; background: var(--dt-bg); color: var(--dt-text); }
+.dt-sidebar { width: 260px; flex-shrink: 0; background: linear-gradient(180deg, var(--dt-navy-dark), var(--dt-primary)); display: flex; flex-direction: column; z-index: 40; color: #fff; }
+.dt-brand { padding: 18px 20px; border-bottom: 1px solid rgba(255, 255, 255, 0.15); }
+.dt-brand small { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #fcd34d; } /* public: text-amber-300 eyebrow */
+.dt-brand strong { font-size: 17px; font-weight: 800; letter-spacing: -0.01em; }
+.dt-nav-item { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 20px; background: transparent; color: #dbeafe; border: none; border-left: 4px solid transparent; text-align: left; cursor: pointer; font-size: 14px; font-weight: 500; }
+.dt-nav-item:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+.dt-nav-item.active { background: rgba(255, 255, 255, 0.14); color: #fff; font-weight: 700; border-left-color: var(--dt-accent); }
+.dt-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.dt-header { height: 65px; flex-shrink: 0; background: var(--dt-surface); border-bottom: 1px solid var(--dt-border); display: flex; align-items: center; gap: 12px; padding: 0 24px; box-shadow: var(--dt-shadow); }
+.dt-header h1 { color: var(--dt-primary); }
+.dt-org { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--dt-red); }
+.dt-content { flex: 1; overflow-y: auto; padding: 28px; }
+.dt-menu-btn { display: none; background: none; border: 1px solid var(--dt-border); color: var(--dt-primary); border-radius: 6px; padding: 6px 10px; cursor: pointer; font-size: 18px; line-height: 1; }
+.dt-backdrop { display: none; }
+
+/* Program / Project guide (Projects page) */
+.dt-guide { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--dt-border); border: 1px solid var(--dt-border); border-radius: var(--dt-radius); overflow: hidden; }
+.dt-guide > div { background: var(--dt-surface); padding: 12px 14px; font-size: 13px; }
+.dt-guide b { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--dt-primary); margin-bottom: 2px; }
+
+@media (max-width: 900px) {
+  .dt-sidebar { position: fixed; inset: 0 auto 0 0; transform: translateX(-100%); transition: transform 0.2s ease; box-shadow: 4px 0 24px rgba(0, 0, 0, 0.25); }
+  .dt-sidebar.open { transform: none; }
+  .dt-backdrop.open { display: block; position: fixed; inset: 0; background: rgba(17, 24, 39, 0.55); z-index: 30; }
+  .dt-menu-btn { display: inline-block; }
+  .dt-header { padding: 0 14px; }
+  .dt-header .dt-org { display: none; }
+  .dt-content { padding: 16px; }
+  .dt-guide { grid-template-columns: 1fr 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
