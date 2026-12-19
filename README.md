@@ -54,7 +54,7 @@ staff    ──► admin ──┘           │
 | 🤝 **Citizen services** | `complaints` → `/api/complaints/*`<br>`subscribers` → `/api/subscribers/*` |
 | 👥 **Staff** | `users` → `/api/auth/*` |
 
-> **📊 Dashboard Counters:** Come from **`GET /api/stats`**.
+> **📊 Dashboard Counters:** Come from **`GET /api/stats`** (requires authentication and returns only role-scoped counters).
 
 ---
 
@@ -70,6 +70,9 @@ staff    ──► admin ──┘           │
 | **`project_admin`** | Programs and projects |
 | **`service_admin`** | Citizen complaints |
 | **`comms_admin`** | News, noticeboard, tenders, vacancies, events, photos, videos, places, doing business |
+
+* Users are managed by a `super_admin` in the dashboard (**Users & Roles**) or via `/api/auth/users`.
+* The first `super_admin` is created with `npm run create-admin`.
 
 ---
 
@@ -111,7 +114,6 @@ staff    ──► admin ──┘           │
 > * The admin JWT is in `localStorage`, so XSS would expose it. Mitigate with a CSP, or move to an `HttpOnly` cookie plus CSRF token.
 > * The rate limiter is **in memory**. Use Redis for multiple instances.
 > * There is no CAPTCHA on complaints.
-> * Users are managed by a `super_admin` in the dashboard (*Users & Roles*) or via `/api/auth/users`. The first `super_admin` is created with `create-admin`.
 > * Uploads are not virus-scanned *(add ClamAV if needed)*.
 > * Content edits are not audit-logged.
 > * Run `npm audit` before each release.
@@ -152,20 +154,31 @@ It sends four kinds of mail: **complaint received**, **complaint status/response
 ## 7. 💻 Setup (Development)
 
 ```bash
-# 1. Import the SQL schema (drops/recreates tables — first run only)
-# database/schema.sql
+# 1. Database
+# Fresh install (drops/recreates tables — first run only):
+mysql -u <user> -p debretaborPortal < database/schema.sql
+# Existing installs (RBAC role migration — back up users table first):
+# mysql -u <user> -p debretaborPortal < database/migrations/001_rbac_roles.sql
 
 # 2. Backend & initial super_admin
 cd backend
+cp .env.example .env      # fill in DB_*, JWT_SECRET, CORS_ORIGINS, SMTP_*
 npm install
 ADMIN_PASSWORD='...' npm run create-admin -- admin you@example.org
-npm run dev          # /health
+npm run dev               # /health
 
 # 3. Public client
-cd client && npm install && npm run dev
+cd ../client && npm install && npm run dev
 
 # 4. Admin dashboard
-cd admin && npm install && npm run dev
+cd ../admin && npm install && npm run dev
+```
+
+### Verification & Builds
+```bash
+cd backend && npm test && npm audit
+cd ../admin && npm run lint && npm run build
+cd ../client && npm run build
 ```
 
 ### Environment Keys
@@ -190,19 +203,24 @@ cd admin && npm install && npm run dev
   * Set `CORS_ORIGINS` to both front-end origins.
 
 ### ✅ Release Checklist
-- [ ] `[1]` New random `JWT_SECRET`, and no `.env` in git
-- [ ] `[2]` Production env vars set
-- [ ] `[3]` Non-root MySQL user, with a tested restore
-- [ ] `[4]` `npm audit` clean and `npm test` passing
-- [ ] `[5]` `VITE_*` contact details filled in, and the two starter city facts edited or deleted and the city area added
-- [ ] `[6]` First `super_admin` created, and one login per role tested
-- [ ] `[7]` Test complaint submitted, tracked, and its attachment opened as staff
+- [ ] New random `JWT_SECRET`, and no `.env` in git
+- [ ] Production env vars set
+- [ ] Non-root MySQL user, with a tested restore
+- [ ] `npm audit` clean and `npm test` passing
+- [ ] `VITE_*` contact details filled in, and the two starter city facts edited or deleted and the city area added
+- [ ] First `super_admin` created, and one login per role tested
+- [ ] Test complaint submitted, tracked, and its attachment opened as staff
 
 ---
 
 ## 9. 🚧 Not Yet Built
 
-* A user-management screen
 * An audit log
 * CAPTCHA
 * A scheduled digest e-mail *(broadcasts are manual)*
+
+---
+
+## 📄 License
+
+....................................
