@@ -1,19 +1,7 @@
 <div align="center">
-
 # 🏛️ Debre Tabor City Administration Portal
-### Bilingual (English / አማርኛ) Public Website · Staff Dashboard · REST API
-
-![Node.js](https://img.shields.io/badge/Node.js-20%2B-339933?style=for-the-badge&logo=node.js&logoColor=white)
-![Express](https://img.shields.io/badge/Express-5-000000?style=for-the-badge&logo=express&logoColor=white)
-![React](https://img.shields.io/badge/React-Vite-61DAFB?style=for-the-badge&logo=react&logoColor=black)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind-CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)
-![MySQL](https://img.shields.io/badge/MySQL-8%2B-4479A1?style=for-the-badge&logo=mysql&logoColor=white)
-
 </div>
-
----
-
-## 1. 📌 Overview
+## 1. Overview
 
 A bilingual (**English / አማርኛ**) city portal with three parts: a public website, a staff dashboard, and a REST API backed by MySQL.
 
@@ -26,7 +14,7 @@ A bilingual (**English / አማርኛ**) city portal with three parts: a public 
 
 ---
 
-## 2. 🏗️ Architecture
+## 2.  Architecture
 
 ```text
 citizens ──► client ─┐
@@ -36,7 +24,7 @@ staff    ──► admin ──┘           │
                                  └──► private-uploads/ (complaints)
 ```
 
-* **Hand-written controllers:** Every CRUD operation is in a controller.
+* **controllers:** Every CRUD operation is in a controller.
 * **Middleware:** JWT auth with a DB re-check, file upload checks, rate limiting, and error handling.
 * **Bilingual convention:** Text columns come in `x_en` / `x_am` pairs. English is required and Amharic is optional. The client shows Amharic when present, otherwise English.
 * **Visibility:** Tables with `is_published` / `is_active` hide drafts from public endpoints. The dashboard reads `/admin/all`. Notices also expire via `expiry_date`.
@@ -47,14 +35,14 @@ staff    ──► admin ──┘           │
 
 | Domain | Tables → API |
 | :--- | :--- |
-| 📢 **Announcements** | `news`, `tenders`, `vacancies`, `events`, `noticeboard` → `/api/<name>` |
-| 🖼️ **Media** | `photo_gallery`, `video_gallery` → `/api/photos`, `/api/videos` |
-| 🏙️ **City info** | `about_city`, `places`, `doing_business`, `projects`, `city_facts` |
-| 🏛️ **Government** | `council_contents` → `/api/council`<br>`executive_contents`, `sub_cities` → `/api/executive`, `/api/executive/sub-cities` |
-| 🤝 **Citizen services** | `complaints` → `/api/complaints/*`<br>`subscribers` → `/api/subscribers/*` |
-| 👥 **Staff** | `users` → `/api/auth/*` |
+|  **Announcements** | `news`, `tenders`, `vacancies`, `events`, `noticeboard` → `/api/<name>` |
+|  **Media** | `photo_gallery`, `video_gallery` → `/api/photos`, `/api/videos` |
+|  **City info** | `about_city`, `places`, `doing_business`, `projects`, `city_facts` |
+|  **Government** | `council_contents` → `/api/council`<br>`executive_contents`, `sub_cities` → `/api/executive`, `/api/executive/sub-cities` |
+|  **Citizen services** | `complaints` → `/api/complaints/*`<br>`subscribers` → `/api/subscribers/*` |
+|  **Staff** | `users` → `/api/auth/*` |
 
-> **📊 Dashboard Counters:** Come from **`GET /api/stats`** (requires authentication and returns only role-scoped counters).
+> ** Dashboard Counters:** Come from **`GET /api/stats`** (requires authentication and returns only role-scoped counters).
 
 ---
 
@@ -85,7 +73,7 @@ staff    ──► admin ──┘           │
 * **bcrypt** is used for passwords *(cost 10, length 8–72)*.
 * Login returns one generic `401`, always runs one `bcrypt` comparison, and is limited to **8 attempts per 15 minutes per e-mail** on top of the per-IP limit.
 
-### 🧹 Input & SQL
+###  Input & SQL
 * All SQL is **parameterised**, and column names come only from the resource configs.
 * Writes accept only configured fields.
 * Object and array injection is blocked *(plain strings only, `urlencoded` with `extended: false`)*.
@@ -98,21 +86,19 @@ staff    ──► admin ──┘           │
 * Complaint attachments live in **`private-uploads/`** and are served only to staff.
 * A posted `/uploads/...` path is accepted only if it is the record's own file.
 
-### 🌐 Headers & Limits
+### Headers & Limits
 * API headers: `CSP default-src 'none'; sandbox`, `X-Frame-Options DENY`, `Permissions-Policy`, and `HSTS` in production.
 * A CORS denial returns **`403`**.
 * Rate limits apply to all routes, with a **1 MB JSON limit**.
 
-### ✉️ Subscription Controls
+###  Subscription Controls
 * Signup returns the same **`201`** for new, existing, and re-activated addresses *(limited to 10 per hour per IP)*.
 * Every mail has a one-click unsubscribe link with a **256-bit token**.
 * Messages are HTML-escaped.
 * Broadcasts are limited to **10 per hour**.
 * The mailer never throws.
 
-> **⚠️ Known Limits**
-> * The admin JWT is in `localStorage`, so XSS would expose it. Mitigate with a CSP, or move to an `HttpOnly` cookie plus CSRF token.
-> * The rate limiter is **in memory**. Use Redis for multiple instances.
+> ** Known Limits**
 > * There is no CAPTCHA on complaints.
 > * Uploads are not virus-scanned *(add ClamAV if needed)*.
 > * Content edits are not audit-logged.
@@ -120,7 +106,7 @@ staff    ──► admin ──┘           │
 
 ---
 
-## 6. 📧 E-mail
+## 6. E-mail
 
 It sends four kinds of mail: **complaint received**, **complaint status/response**, **subscription confirmation**, and **subscriber updates**. All mails are bilingual, and subscribers get their chosen language.
 
@@ -202,25 +188,22 @@ cd ../client && npm run build
   * Add the security headers: `CSP` *(with `API_HOST` filled in)*, `nosniff`, `Referrer-Policy`, and `HSTS`.
   * Set `CORS_ORIGINS` to both front-end origins.
 
-### ✅ Release Checklist
-- [ ] New random `JWT_SECRET`, and no `.env` in git
-- [ ] Production env vars set
-- [ ] Non-root MySQL user, with a tested restore
-- [ ] `npm audit` clean and `npm test` passing
-- [ ] `VITE_*` contact details filled in, and the two starter city facts edited or deleted and the city area added
-- [ ] First `super_admin` created, and one login per role tested
-- [ ] Test complaint submitted, tracked, and its attachment opened as staff
+### Release Checklist
+- ==> New random `JWT_SECRET`, and no `.env` in git
+- ==> Production env vars set
+- ==> Non-root MySQL user, with a tested restore
+- ==> `npm audit` clean and `npm test` passing
+- ==> `VITE_*` contact details filled in, and the two starter city facts edited or deleted and the city area added
+- ==> First `super_admin` created, and one login per role tested
+- ==> Test complaint submitted, tracked, and its attachment opened as staff
 
 ---
 
-## 9. 🚧 Not Yet Built
+## 9.  Not Yet Built
 
 * An audit log
 * CAPTCHA
 * A scheduled digest e-mail *(broadcasts are manual)*
 
----
 
-## 📄 License
 
-....................................
