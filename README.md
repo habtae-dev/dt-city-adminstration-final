@@ -4,7 +4,6 @@
 ## Debre Tabor City Administration Portal
 ---
 </div>
----
 
 ## 1. Overview
 
