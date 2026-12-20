@@ -1,9 +1,10 @@
----
+
 <div align="center">
 ## Debre Tabor City Administration Portal
 </div>
 ## 1. Overview
----
+
+
 A bilingual (**English / አማርኛ**) city portal with three parts: a public website, a staff dashboard, and a REST API backed by MySQL.
 
 | Component | Stack | Dev URL |
@@ -32,7 +33,7 @@ staff    ──► admin ──┘           │
 
 ---
 
-## 3. 🗄️ Data & API Map
+## 3. Data & API Map
 
 | Domain | Tables → API |
 | :--- | :--- |
